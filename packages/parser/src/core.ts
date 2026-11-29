@@ -11,8 +11,8 @@ const RE_TWEET_TAG = /<Tweet\b/
 const RE_BLUESKY_TAG = /<BlueSky\b/
 const RE_MERMAID_CODEBLOCK = /^```mermaid/m
 const RE_HEADING = /^(#+) (.*)$/m
-const RE_CODE_BLOCK = /^```[\s\S]+?^```/gm
-const RE_LEADING_BACKTICKS = /^\s*`+/
+const RE_CODE_BLOCK = /^(```|~~~)[\s\S]+?^\1/gm
+const RE_CODE_FENCE = /^ {0,3}(?:`{3,}|~{3,})/
 const RE_CRLF = /\r?\n/g
 const RE_BOM = /^\uFEFF/
 
@@ -372,11 +372,11 @@ export async function parse(
       }
     }
     // skip code block
-    else if (line.trimStart().startsWith('```')) {
-      const codeBlockLevel = line.match(RE_LEADING_BACKTICKS)![0]
+    else if (RE_CODE_FENCE.test(line)) {
+      const fence = line.match(RE_CODE_FENCE)![0]
       let j = i + 1
       for (; j < lines.length; j++) {
-        if (lines[j].startsWith(codeBlockLevel))
+        if (lines[j].startsWith(fence))
           break
       }
       // Update i only when code block ends
@@ -454,11 +454,11 @@ export function parseSync(
       }
     }
     // skip code block
-    else if (line.trimStart().startsWith('```')) {
-      const codeBlockLevel = line.match(RE_LEADING_BACKTICKS)![0]
+    else if (RE_CODE_FENCE.test(line)) {
+      const fence = line.match(RE_CODE_FENCE)![0]
       let j = i + 1
       for (; j < lines.length; j++) {
-        if (lines[j].startsWith(codeBlockLevel))
+        if (lines[j].startsWith(fence))
           break
       }
       // Update i only when code block ends
