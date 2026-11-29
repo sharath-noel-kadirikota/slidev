@@ -127,6 +127,15 @@ f
       .toEqual({ })
   })
 
+  it('does not split slides on --- inside a tilde fenced code block', async () => {
+    const md = '# A\n\n~~~md\n---\ntitle: x\n---\n~~~\n\n---\n\n# B\n'
+    const data = await parse(md, 'file.md')
+
+    expect(data.slides).toHaveLength(2)
+    expect(data.slides[0].content).toBe('# A\n\n~~~md\n---\ntitle: x\n---\n~~~')
+    expect(data.slides[1].content).toBe('# B')
+  })
+
   it('does not take the slide title from a heading inside a code block', async () => {
     const data = await parse([
       '```bash',
